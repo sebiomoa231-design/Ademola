@@ -3,6 +3,15 @@ export type AssistantMode =
   | "listening"
   | "thinking"
   | "speaking"
+  | "processing"
+  | "generating"
+  | "saving"
+  | "downloading"
+  | "uploading"
+  | "synchronizing"
+  | "completed"
+  | "error"
+  | "permission_required"
   | "approval"
   | "privacy"
   | "offline";
@@ -134,6 +143,15 @@ export const MODE_COPY: Record<AssistantMode, { label: string; detail: string; c
   listening: { label: "LISTENING", detail: "Voice capture is active", color: "#28E7FF" },
   thinking: { label: "THINKING", detail: "Preparing a secure task route", color: "#8B6CFF" },
   speaking: { label: "SPEAKING", detail: "Audio-reactive output", color: "#EAF7FF" },
+  processing: { label: "PROCESSING", detail: "Preparing a device-aware operation", color: "#8B6CFF" },
+  generating: { label: "GENERATING", detail: "Waiting for an approved generation service", color: "#A879FF" },
+  saving: { label: "SAVING", detail: "Writing to your selected storage destination", color: "#28E7FF" },
+  downloading: { label: "DOWNLOADING", detail: "Receiving an approved asset", color: "#72F6C3" },
+  uploading: { label: "UPLOADING", detail: "Synchronizing a cloud copy", color: "#8B6CFF" },
+  synchronizing: { label: "SYNCHRONIZING", detail: "Updating owner-scoped cloud data", color: "#72F6C3" },
+  completed: { label: "COMPLETED", detail: "The requested local operation finished", color: "#72F6C3" },
+  error: { label: "ERROR", detail: "The operation needs attention", color: "#FF4D6D" },
+  permission_required: { label: "PERMISSION REQUIRED", detail: "Android approval is needed before continuing", color: "#FFB84D" },
   approval: { label: "APPROVAL", detail: "Owner confirmation required", color: "#FFB84D" },
   privacy: { label: "PRIVACY", detail: "Microphone features are paused", color: "#527394" },
   offline: { label: "OFFLINE", detail: "Waiting for a secure backend connection", color: "#FF4D6D" },

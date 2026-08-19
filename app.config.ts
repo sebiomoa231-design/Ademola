@@ -64,7 +64,7 @@ const config: ExpoConfig = {
     edgeToEdgeEnabled: true,
     predictiveBackGestureEnabled: false,
     package: env.androidPackage,
-    permissions: ["POST_NOTIFICATIONS"],
+    permissions: ["POST_NOTIFICATIONS", "RECORD_AUDIO"],
     intentFilters: [
       {
         action: "VIEW",
@@ -98,6 +98,30 @@ const config: ExpoConfig = {
       {
         supportsBackgroundPlayback: true,
         supportsPictureInPicture: true,
+      },
+    ],
+    [
+      "expo-camera",
+      {
+        cameraPermission: "Allow $(PRODUCT_NAME) to access your camera for photos, scanning, and approved capture.",
+        microphonePermission: "Allow $(PRODUCT_NAME) to access your microphone for voice interaction and approved recordings.",
+        recordAudioAndroid: true,
+      },
+    ],
+    [
+      "expo-media-library",
+      {
+        photosPermission: "Allow $(PRODUCT_NAME) to access photos and videos you choose to use.",
+        savePhotosPermission: "Allow $(PRODUCT_NAME) to save approved images and videos to your device.",
+        granularPermissions: ["photo", "video"],
+      },
+    ],
+    [
+      "expo-notifications",
+      {
+        icon: "./assets/images/android-icon-monochrome.png",
+        color: "#28E7FF",
+        defaultChannel: "ademola-operations",
       },
     ],
     [

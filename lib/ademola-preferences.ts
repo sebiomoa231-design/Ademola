@@ -1,6 +1,9 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import { DEFAULT_VOICE_ID } from "./ademola";
+import type { StorageMode } from "./storage-policy";
+
+export type { StorageMode } from "./storage-policy";
 
 const PREFERENCES_KEY = "ademola.preferences.v1";
 
@@ -10,6 +13,9 @@ export type AdemolaPreferences = {
   wakePhrase: string;
   privacyMode: boolean;
   reducedMotion: boolean;
+  storageMode: StorageMode;
+  automaticFileSave: boolean;
+  cloudSync: boolean;
 };
 
 export const DEFAULT_PREFERENCES: AdemolaPreferences = {
@@ -18,18 +24,28 @@ export const DEFAULT_PREFERENCES: AdemolaPreferences = {
   wakePhrase: "Ademola",
   privacyMode: false,
   reducedMotion: false,
+  storageMode: "device_cloud",
+  automaticFileSave: false,
+  cloudSync: true,
 };
 
-function isPreferences(value: unknown): value is AdemolaPreferences {
-  if (!value || typeof value !== "object") return false;
+function normalizePreferences(value: unknown): AdemolaPreferences {
+  if (!value || typeof value !== "object") return DEFAULT_PREFERENCES;
   const candidate = value as Partial<AdemolaPreferences>;
-  return (
-    typeof candidate.activeVoiceId === "string" &&
-    typeof candidate.fallbackVoiceId === "string" &&
-    typeof candidate.wakePhrase === "string" &&
-    typeof candidate.privacyMode === "boolean" &&
-    typeof candidate.reducedMotion === "boolean"
-  );
+  const storageMode = candidate.storageMode === "device" || candidate.storageMode === "cloud" || candidate.storageMode === "device_cloud"
+    ? candidate.storageMode
+    : DEFAULT_PREFERENCES.storageMode;
+  return {
+    ...DEFAULT_PREFERENCES,
+    activeVoiceId: typeof candidate.activeVoiceId === "string" ? candidate.activeVoiceId : DEFAULT_PREFERENCES.activeVoiceId,
+    fallbackVoiceId: typeof candidate.fallbackVoiceId === "string" ? candidate.fallbackVoiceId : DEFAULT_PREFERENCES.fallbackVoiceId,
+    wakePhrase: typeof candidate.wakePhrase === "string" ? candidate.wakePhrase : DEFAULT_PREFERENCES.wakePhrase,
+    privacyMode: typeof candidate.privacyMode === "boolean" ? candidate.privacyMode : DEFAULT_PREFERENCES.privacyMode,
+    reducedMotion: typeof candidate.reducedMotion === "boolean" ? candidate.reducedMotion : DEFAULT_PREFERENCES.reducedMotion,
+    storageMode,
+    automaticFileSave: typeof candidate.automaticFileSave === "boolean" ? candidate.automaticFileSave : DEFAULT_PREFERENCES.automaticFileSave,
+    cloudSync: typeof candidate.cloudSync === "boolean" ? candidate.cloudSync : DEFAULT_PREFERENCES.cloudSync,
+  };
 }
 
 export async function loadAdemolaPreferences(): Promise<AdemolaPreferences> {
@@ -38,7 +54,7 @@ export async function loadAdemolaPreferences(): Promise<AdemolaPreferences> {
 
   try {
     const parsed = JSON.parse(raw) as unknown;
-    return isPreferences(parsed) ? parsed : DEFAULT_PREFERENCES;
+    return normalizePreferences(parsed);
   } catch {
     return DEFAULT_PREFERENCES;
   }

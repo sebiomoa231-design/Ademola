@@ -19,6 +19,7 @@ const MAPPING = {
   "chevron.left.forwardslash.chevron.right": "code",
   "chevron.right": "chevron-right",
   "circle.grid.2x2.fill": "grid-view",
+  checklist: "checklist",
   waveform: "graphic-eq",
   "slider.horizontal.3": "tune",
 } as IconMapping;

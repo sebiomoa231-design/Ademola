@@ -5,6 +5,9 @@ import * as DocumentPicker from "expo-document-picker";
 import { SectionCard } from "@/components/ademola/section-card";
 import { ADEmola_VOICES, compactVoiceId } from "@/lib/ademola";
 import { loadAdemolaPreferences, saveAdemolaPreferences, selectVoice, type AdemolaPreferences } from "@/lib/ademola-preferences";
+import { keepsCloudCopy, keepsDeviceCopy, listLocalAdemolaArtifacts, addLocalAdemolaArtifact, storageModeLabel, type LocalArtifactRecord } from "@/lib/ademola-storage";
+import { shareLocalFile } from "@/lib/ademola-device";
+import { listLocalAdemolaMemories, type LocalMemoryRecord } from "@/lib/ademola-memory";
 import { listAdemolaArtifacts, listAdemolaMemories, syncOwnerProfile, uploadAdemolaArtifact, type AdemolaArtifactRecord, type AdemolaMemoryRecord } from "@/lib/ademola-sync";
 import { haptic } from "@/lib/haptics";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
@@ -22,9 +25,16 @@ export default function LibraryScreen() {
   const [preferences, setPreferences] = useState<AdemolaPreferences | null>(null);
   const [memories, setMemories] = useState<AdemolaMemoryRecord[]>([]);
   const [artifacts, setArtifacts] = useState<AdemolaArtifactRecord[]>([]);
+  const [localMemories, setLocalMemories] = useState<LocalMemoryRecord[]>([]);
+  const [localArtifacts, setLocalArtifacts] = useState<LocalArtifactRecord[]>([]);
   const [syncMessage, setSyncMessage] = useState("Sign in through Settings to load owner-scoped Supabase records.");
   const [loading, setLoading] = useState(false);
-  const [uploading, setUploading] = useState(false);
+  const [importing, setImporting] = useState(false);
+
+  const refreshLocalLibrary = useCallback(async () => {
+    setLocalArtifacts(await listLocalAdemolaArtifacts());
+    setLocalMemories(await listLocalAdemolaMemories());
+  }, []);
 
   const loadPreferences = useCallback(() => {
     void loadAdemolaPreferences().then(setPreferences);
@@ -32,9 +42,14 @@ export default function LibraryScreen() {
 
   useEffect(() => {
     loadPreferences();
-  }, [loadPreferences]);
+    void refreshLocalLibrary();
+  }, [loadPreferences, refreshLocalLibrary]);
 
   const refreshCloudLibrary = async () => {
+    if (preferences && !preferences.cloudSync) {
+      setSyncMessage("Cloud synchronization is off. Device-only files remain available in this library.");
+      return;
+    }
     if (!supabase || !isSupabaseConfigured) {
       setSyncMessage("Supabase configuration is unavailable in this build.");
       return;
@@ -49,9 +64,9 @@ export default function LibraryScreen() {
       const [nextMemories, nextArtifacts] = await Promise.all([listAdemolaMemories(), listAdemolaArtifacts()]);
       setMemories(nextMemories);
       setArtifacts(nextArtifacts);
-      setSyncMessage("Your private Ademola library is synchronized.");
+      setSyncMessage("Your private cloud library is synchronized.");
     } catch (error) {
-      setSyncMessage(error instanceof Error ? error.message : "Unable to load the private library.");
+      setSyncMessage(error instanceof Error ? error.message : "Unable to load the private cloud library.");
     } finally {
       setLoading(false);
     }
@@ -70,69 +85,56 @@ export default function LibraryScreen() {
     haptic.success();
   };
 
-  const importPrivateFile = async () => {
-    if (!supabase || !isSupabaseConfigured) {
-      setSyncMessage("Supabase configuration is unavailable in this build.");
-      return;
-    }
-
-    const result = await DocumentPicker.getDocumentAsync({
-      copyToCacheDirectory: true,
-      multiple: false,
-      type: "*/*",
-    });
+  const importFile = async () => {
+    if (!preferences) return;
+    const result = await DocumentPicker.getDocumentAsync({ copyToCacheDirectory: true, multiple: false, type: "*/*" });
     if (result.canceled) return;
 
-    setUploading(true);
+    const asset = result.assets[0];
+    const actions: string[] = [];
+    setImporting(true);
     try {
-      const artifact = await uploadAdemolaArtifact(result.assets[0]);
-      setArtifacts((current) => [artifact, ...current]);
-      setSyncMessage(`Imported ${artifact.title} into your private Ademola library.`);
+      if (keepsDeviceCopy(preferences.storageMode)) {
+        const local = await addLocalAdemolaArtifact(asset);
+        setLocalArtifacts((current) => [local, ...current]);
+        actions.push(local.mediaLibrarySaved ? "saved on your device and media library" : "saved in Ademola’s private device vault");
+      }
+      if (keepsCloudCopy(preferences.storageMode)) {
+        if (!preferences.cloudSync) {
+          actions.push("cloud copy skipped because Cloud synchronization is off");
+        } else if (!supabase || !isSupabaseConfigured) {
+          actions.push("cloud copy skipped because Supabase is not configured");
+        } else {
+          const artifact = await uploadAdemolaArtifact(asset);
+          setArtifacts((current) => [artifact, ...current]);
+          actions.push("stored in your private cloud library");
+        }
+      }
+      setSyncMessage(`Imported ${asset.name}: ${actions.join("; ")}.`);
       haptic.success();
     } catch (error) {
       setSyncMessage(error instanceof Error ? error.message : "Unable to import this file.");
     } finally {
-      setUploading(false);
+      setImporting(false);
     }
   };
 
   const renderVoiceLibrary = () => (
     <View style={styles.sectionWrap}>
-      <SectionCard
-        eyebrow="VOICE LIBRARY"
-        title="Your selected Ademola voices."
-        description="Voice selection is saved locally now and will synchronize to your owner profile after sign-in. Previews and spoken output require the protected ElevenLabs backend."
-        accent="#72F6C3"
-      />
+      <SectionCard eyebrow="VOICE LIBRARY" title="Your selected Ademola voices." description="Voice selection is saved locally now and synchronizes to your owner profile after sign-in. Live previews and spoken output require the protected ElevenLabs backend." accent="#72F6C3" />
       {ADEmola_VOICES.map((voice) => {
         const isActive = preferences?.activeVoiceId === voice.id;
         const isFallback = preferences?.fallbackVoiceId === voice.id;
         return (
           <View key={voice.id} style={[styles.voiceCard, isActive && styles.voiceCardActive]}>
             <View style={styles.voiceTopRow}>
-              <View>
-                <Text style={styles.voiceTitle}>{voice.label}</Text>
-                <Text style={styles.voiceMeta}>{compactVoiceId(voice.id)} · {voice.provider}</Text>
-              </View>
-              <View style={[styles.voiceRole, isActive && styles.voiceRoleActive]}>
-                <Text style={[styles.voiceRoleText, isActive && styles.voiceRoleTextActive]}>{isActive ? "ACTIVE" : isFallback ? "FALLBACK" : "AVAILABLE"}</Text>
-              </View>
+              <View><Text style={styles.voiceTitle}>{voice.label}</Text><Text style={styles.voiceMeta}>{compactVoiceId(voice.id)} · {voice.provider}</Text></View>
+              <View style={[styles.voiceRole, isActive && styles.voiceRoleActive]}><Text style={[styles.voiceRoleText, isActive && styles.voiceRoleTextActive]}>{isActive ? "ACTIVE" : isFallback ? "FALLBACK" : "AVAILABLE"}</Text></View>
             </View>
             <Text style={styles.voiceDescription}>{voice.description}</Text>
             <View style={styles.voiceActions}>
-              <Pressable
-                onPress={() => Alert.alert("Voice preview", "A live preview will play here after the secure ElevenLabs voice endpoint is connected.")}
-                style={({ pressed }) => [styles.secondaryButton, pressed && styles.pressed]}
-              >
-                <Text style={styles.secondaryButtonText}>PREVIEW</Text>
-              </Pressable>
-              <Pressable
-                onPress={() => void selectActiveVoice(voice.id)}
-                style={({ pressed }) => [styles.primaryButton, isActive && styles.primaryButtonDisabled, pressed && styles.pressed]}
-                disabled={isActive}
-              >
-                <Text style={styles.primaryButtonText}>{isActive ? "SELECTED" : "USE THIS VOICE"}</Text>
-              </Pressable>
+              <Pressable onPress={() => Alert.alert("Voice preview", "A live preview will play here after the secure ElevenLabs voice endpoint is connected.")} style={({ pressed }) => [styles.secondaryButton, pressed && styles.pressed]}><Text style={styles.secondaryButtonText}>PREVIEW</Text></Pressable>
+              <Pressable onPress={() => void selectActiveVoice(voice.id)} style={({ pressed }) => [styles.primaryButton, isActive && styles.primaryButtonDisabled, pressed && styles.pressed]} disabled={isActive}><Text style={styles.primaryButtonText}>{isActive ? "SELECTED" : "USE THIS VOICE"}</Text></Pressable>
             </View>
           </View>
         );
@@ -140,47 +142,41 @@ export default function LibraryScreen() {
     </View>
   );
 
-  const renderRecords = (kind: "memory" | "files") => {
-    const records = kind === "memory" ? memories : artifacts;
-    return (
-      <View style={styles.sectionWrap}>
-        <SectionCard
-          eyebrow={kind === "memory" ? "LONG-TERM MEMORY" : "ARTIFACT STORAGE"}
-          title={kind === "memory" ? "Retrieve what matters." : "Files stay owner-scoped."}
-          description={syncMessage}
-          accent={kind === "memory" ? "#8B6CFF" : "#28E7FF"}
-        >
-          <Pressable onPress={() => void refreshCloudLibrary()} style={({ pressed }) => [styles.syncButton, pressed && styles.pressed]}>
-            {loading ? <ActivityIndicator color="#051017" /> : <Text style={styles.syncButtonText}>REFRESH PRIVATE LIBRARY</Text>}
-          </Pressable>
-          {kind === "files" ? (
-            <Pressable onPress={() => void importPrivateFile()} style={({ pressed }) => [styles.importButton, pressed && styles.pressed]}>
-              {uploading ? <ActivityIndicator color="#C6D7E9" /> : <Text style={styles.importButtonText}>IMPORT PRIVATE FILE</Text>}
-            </Pressable>
-          ) : null}
-        </SectionCard>
-        {records.length === 0 ? (
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyTitle}>{loading ? "Synchronizing..." : "Nothing stored yet"}</Text>
-            <Text style={styles.emptyCopy}>
-              {kind === "memory"
-                ? "Saved conversations and owner-approved memories will appear here after a secure session is connected."
-                : "Import a document to store it in your private Supabase bucket. Generated artifacts will join the same owner-scoped library when the backend is connected."}
-            </Text>
-          </View>
-        ) : (
-          records.map((record) => (
-            <View key={record.id} style={styles.recordCard}>
-              <Text style={styles.recordTitle}>{record.title}</Text>
-              <Text style={styles.recordMeta}>{new Date(record.created_at).toLocaleDateString()}</Text>
-            </View>
-          ))
-        )}
-      </View>
-    );
-  };
+  const renderMemory = () => (
+    <View style={styles.sectionWrap}>
+      <SectionCard eyebrow="LONG-TERM MEMORY" title="Retrieve what matters." description={syncMessage} accent="#8B6CFF">
+        <Pressable onPress={() => void refreshCloudLibrary()} style={({ pressed }) => [styles.syncButton, pressed && styles.pressed]}>{loading ? <ActivityIndicator color="#051017" /> : <Text style={styles.syncButtonText}>REFRESH PRIVATE MEMORY</Text>}</Pressable>
+      </SectionCard>
+      <Text style={styles.libraryLabel}>ON THIS DEVICE</Text>
+      {localMemories.length === 0 ? <View style={styles.emptyState}><Text style={styles.emptyTitle}>No local memories yet</Text><Text style={styles.emptyCopy}>Say “Ademola, remember …” from the command core to create a private local memory.</Text></View> : localMemories.map((record) => <View key={record.id} style={styles.recordCard}><Text style={styles.recordTitle}>{record.title}</Text><Text style={styles.recordMeta}>{new Date(record.createdAt).toLocaleDateString()} · Local memory</Text></View>)}
+      <Text style={styles.libraryLabel}>PRIVATE CLOUD</Text>
+      {memories.length === 0 ? <View style={styles.emptyState}><Text style={styles.emptyTitle}>{loading ? "Synchronizing…" : "No cloud memories loaded"}</Text><Text style={styles.emptyCopy}>Owner-approved cloud memories will appear here after secure sign-in and cloud synchronization.</Text></View> : memories.map((record) => <View key={record.id} style={styles.recordCard}><Text style={styles.recordTitle}>{record.title}</Text><Text style={styles.recordMeta}>{new Date(record.created_at).toLocaleDateString()} · Cloud memory</Text></View>)}
+    </View>
+  );
 
-  const body = section === "voices" ? renderVoiceLibrary() : renderRecords(section);
+  const renderFiles = () => (
+    <View style={styles.sectionWrap}>
+      <SectionCard eyebrow="FILES & DEVICE" title="Save with a real destination." description={syncMessage} accent="#28E7FF">
+        <View style={styles.storageStatus}><Text style={styles.storageStatusLabel}>CURRENT POLICY</Text><Text style={styles.storageStatusValue}>{preferences ? storageModeLabel(preferences.storageMode).toUpperCase() : "LOADING"}</Text></View>
+        <Pressable onPress={() => void importFile()} style={({ pressed }) => [styles.syncButton, pressed && styles.pressed]}>{importing ? <ActivityIndicator color="#051017" /> : <Text style={styles.syncButtonText}>IMPORT USING CURRENT POLICY</Text>}</Pressable>
+        <Pressable onPress={() => { void refreshLocalLibrary(); void refreshCloudLibrary(); }} style={({ pressed }) => [styles.importButton, pressed && styles.pressed]}><Text style={styles.importButtonText}>REFRESH DEVICE + CLOUD LIBRARIES</Text></Pressable>
+      </SectionCard>
+
+      <Text style={styles.libraryLabel}>ON THIS DEVICE</Text>
+      {localArtifacts.length === 0 ? <View style={styles.emptyState}><Text style={styles.emptyTitle}>No device-vault files yet</Text><Text style={styles.emptyCopy}>Choose Device only or Device + Cloud, then import a file to keep a private copy inside Ademola’s phone storage.</Text></View> : localArtifacts.map((record) => (
+        <View key={record.id} style={styles.recordCard}>
+          <Text style={styles.recordTitle}>{record.title}</Text>
+          <Text style={styles.recordMeta}>{new Date(record.createdAt).toLocaleDateString()} · {record.mediaLibrarySaved ? "Media library copy" : "Private device vault"}</Text>
+          <Pressable onPress={() => void shareLocalFile(record.localUri, record.mimeType).catch((error: unknown) => setSyncMessage(error instanceof Error ? error.message : "Unable to export this file."))} style={({ pressed }) => [styles.exportButton, pressed && styles.pressed]}><Text style={styles.exportButtonText}>EXPORT / SHARE</Text></Pressable>
+        </View>
+      ))}
+
+      <Text style={styles.libraryLabel}>PRIVATE CLOUD</Text>
+      {artifacts.length === 0 ? <View style={styles.emptyState}><Text style={styles.emptyTitle}>No cloud artifacts loaded</Text><Text style={styles.emptyCopy}>Sign in and use Cloud only or Device + Cloud to keep encrypted, owner-scoped cloud metadata and files in Supabase.</Text></View> : artifacts.map((record) => <View key={record.id} style={styles.recordCard}><Text style={styles.recordTitle}>{record.title}</Text><Text style={styles.recordMeta}>{new Date(record.created_at).toLocaleDateString()} · Private cloud</Text></View>)}
+    </View>
+  );
+
+  const body = section === "voices" ? renderVoiceLibrary() : section === "memory" ? renderMemory() : renderFiles();
 
   return (
     <FlatList
@@ -188,29 +184,7 @@ export default function LibraryScreen() {
       contentContainerStyle={styles.content}
       data={[]}
       renderItem={null}
-      ListHeaderComponent={
-        <>
-          <View style={styles.header}>
-            <Text style={styles.eyebrow}>ADEMOLA / LIBRARY</Text>
-            <Text style={styles.title}>Voice, memory, and files.</Text>
-          </View>
-          <View style={styles.segmentRow}>
-            {sections.map((item) => (
-              <Pressable
-                key={item.id}
-                onPress={() => {
-                  haptic.selection();
-                  setSection(item.id);
-                }}
-                style={({ pressed }) => [styles.segment, section === item.id && styles.segmentActive, pressed && styles.pressed]}
-              >
-                <Text style={[styles.segmentText, section === item.id && styles.segmentTextActive]}>{item.label}</Text>
-              </Pressable>
-            ))}
-          </View>
-          {body}
-        </>
-      }
+      ListHeaderComponent={<><View style={styles.header}><Text style={styles.eyebrow}>ADEMOLA / LIBRARY</Text><Text style={styles.title}>Voice, memory, and files.</Text></View><View style={styles.segmentRow}>{sections.map((item) => <Pressable key={item.id} onPress={() => { haptic.selection(); setSection(item.id); }} style={({ pressed }) => [styles.segment, section === item.id && styles.segmentActive, pressed && styles.pressed]}><Text style={[styles.segmentText, section === item.id && styles.segmentTextActive]}>{item.label}</Text></Pressable>)}</View>{body}</>}
     />
   );
 }
@@ -247,11 +221,17 @@ const styles = StyleSheet.create({
   syncButtonText: { color: "#061016", fontSize: 10, fontWeight: "900", letterSpacing: 0.8 },
   importButton: { minHeight: 42, justifyContent: "center", alignItems: "center", borderRadius: 12, borderWidth: 1, borderColor: "#28E7FF", marginTop: 10 },
   importButtonText: { color: "#28E7FF", fontSize: 10, fontWeight: "900", letterSpacing: 0.8 },
+  storageStatus: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12, borderRadius: 11, padding: 11, backgroundColor: "#0A1019" },
+  storageStatusLabel: { color: "#849AB2", fontSize: 9, fontWeight: "800", letterSpacing: 0.9 },
+  storageStatusValue: { color: "#D8CDFF", fontSize: 9, fontWeight: "900", letterSpacing: 0.7 },
+  libraryLabel: { color: "#8297AE", fontSize: 10, fontWeight: "900", letterSpacing: 1.1, marginTop: 6 },
   emptyState: { borderRadius: 20, borderWidth: 1, borderColor: "#1E3045", backgroundColor: "#0A1019", padding: 18 },
   emptyTitle: { color: "#EAF7FF", fontSize: 15, fontWeight: "700" },
   emptyCopy: { color: "#8FA4BB", fontSize: 13, lineHeight: 19, marginTop: 7 },
   recordCard: { borderRadius: 18, borderWidth: 1, borderColor: "#1E3045", backgroundColor: "#0D1420", padding: 15 },
   recordTitle: { color: "#EAF7FF", fontSize: 15, fontWeight: "700" },
-  recordMeta: { color: "#8097B0", fontSize: 11, marginTop: 6 },
+  recordMeta: { color: "#8097B0", fontSize: 11, lineHeight: 17, marginTop: 6 },
+  exportButton: { alignSelf: "flex-start", minHeight: 30, justifyContent: "center", marginTop: 10, paddingHorizontal: 10, borderRadius: 8, borderWidth: 1, borderColor: "#304762" },
+  exportButtonText: { color: "#C6D7E9", fontSize: 9, fontWeight: "900", letterSpacing: 0.7 },
   pressed: { opacity: 0.78, transform: [{ scale: 0.985 }] },
 });

@@ -10,7 +10,7 @@
 - [x] Add Memory and Files views with safe empty, loading, and error states
 - [x] Define Supabase persistence contracts for owner preferences, voice selection, memories, conversations, artifacts, and approvals
 - [x] Connect the frontend to the confirmed Supabase project using safe client configuration only
-- [ ] Add backend API contracts for provider routing, ElevenLabs voice preview, TTS, STT, wake-word state, and permission requests
+- [x] Add backend API contracts for provider routing, ElevenLabs voice preview, TTS, STT, wake-word state, and permission requests
 - [x] Add privacy controls, mixed-permission UI, and authenticated owner profile behavior
 - [x] Generate a unique Ademola app icon and update app configuration branding
 - [x] Add deterministic tests for state transitions, voice selection, provider status, and memory/file flows
@@ -21,3 +21,21 @@
 - [x] Replace all template/demo content with working Ademola mobile flows and truthful configured, loading, unavailable, and error states
 - [ ] Inspect the user-provided reference repository for relevant, authorized patterns after the current foundation is complete
 - [ ] Selectively adapt only useful, compatible, and maintainable reference components without blindly copying repository code
+- [ ] Audit and revise the current mobile milestone against the provided native Android personal AI specification
+- [x] Add a real Android Device Access center that reads and requests actual permission states rather than showing fake switches
+- [x] Add local-first storage preferences for Device only, Cloud only, and Device + Cloud destinations
+- [x] Add native save-to-device, open, share, and download workflows for supported files with user-visible progress and result states
+- [x] Add Android media, camera, microphone, notification, clipboard, and background-operation capability contracts with truthful supported-state handling
+- [x] Add an AI workspace for conversations, projects, tasks, persistent memory, assets, and generation history
+- [x] Add natural-command routing for memory versus local file versus cloud file versus synchronized file intent
+- [x] Add visual operational states for processing, generating, saving, downloading, uploading, synchronizing, completed, error, and permission-required flows
+- [x] Reconcile the required FastAPI and Render backend architecture with the current mobile repository without embedding provider secrets
+- [x] Add server-side contracts for AI routing, ElevenLabs TTS/STT, wake-word configuration, image/video/document generation, tasks, tools, and approvals
+- [ ] Validate Android-native permission and local storage workflows on a suitable native build without publishing the application
+- [ ] Keep the app unpublished until the full native Android and secure backend requirements are completed and approved
+- [x] Add native camera capture with storage-mode-aware device and cloud handling
+- [ ] Add a real microphone recording workflow and secure STT transfer hand-off
+- [x] Add a real private microphone recording workflow with storage-mode-aware local and cloud file handling
+- [x] Set up the native Android notification channel and truthful notification capability status
+- [ ] Connect the command surface to the dedicated FastAPI conversation endpoint after its public Render origin is available
+- [x] Prepare an owner-authenticated Android conversation client that activates only after a public FastAPI backend origin is configured

@@ -4,16 +4,21 @@ import { useFocusEffect, useRouter } from "expo-router";
 
 import { HolographicCore } from "@/components/ademola/holographic-core";
 import { SectionCard } from "@/components/ademola/section-card";
-import { type AssistantMode, CAPABILITIES } from "@/lib/ademola";
+import { type AssistantMode, CAPABILITIES, MODE_COPY } from "@/lib/ademola";
 import { loadAdemolaPreferences, type AdemolaPreferences } from "@/lib/ademola-preferences";
 import { haptic } from "@/lib/haptics";
 import { isSupabaseConfigured } from "@/lib/supabase";
+import { captureWorkspaceCommand, loadWorkspace } from "@/lib/ademola-workspace";
+import { interpretAdemolaCommand } from "@/lib/ademola-intents";
+import { addLocalAdemolaMemory } from "@/lib/ademola-memory";
+import { ademolaBackend, sendAdemolaConversation } from "@/lib/ademola-backend";
 
 export default function AdemolaHomeScreen() {
   const router = useRouter();
   const [command, setCommand] = useState("");
   const [mode, setMode] = useState<AssistantMode>("standby");
   const [preferences, setPreferences] = useState<AdemolaPreferences | null>(null);
+  const [response, setResponse] = useState<string | null>(null);
 
   const loadPreferences = useCallback(() => {
     void loadAdemolaPreferences().then(setPreferences);
@@ -34,17 +39,42 @@ export default function AdemolaHomeScreen() {
     setMode("listening");
   };
 
-  const queueCommand = () => {
+  const queueCommand = async () => {
     const trimmed = command.trim();
     if (!trimmed) return;
     haptic.light();
     setMode("thinking");
     setCommand("");
+    const intent = interpretAdemolaCommand(trimmed);
+    const workspace = await loadWorkspace();
+    if (intent.kind === "memory") await addLocalAdemolaMemory(trimmed);
+    await captureWorkspaceCommand(workspace, trimmed, intent.detail);
+    if (ademolaBackend.configured) {
+      try {
+        setMode("processing");
+        const backendResponse = await sendAdemolaConversation([{ role: "user", content: trimmed }]);
+        const responseMode = backendResponse.state && backendResponse.state in MODE_COPY
+          ? backendResponse.state as AssistantMode
+          : "speaking";
+        setMode(responseMode);
+        setResponse(backendResponse.reply);
+        if (backendResponse.approval_required) {
+          Alert.alert("Owner approval required", backendResponse.message ?? "Ademola is waiting for your approval before taking this action.");
+        }
+        return;
+      } catch (error) {
+        setMode("error");
+        setResponse(error instanceof Error ? error.message : "The protected backend could not complete this request.");
+        return;
+      }
+    }
+    setMode(intent.mode);
+    setResponse(null);
     Alert.alert(
-      "Command prepared",
-      "Ademola saved this command for the protected provider router. Live AI execution becomes available when the backend provider service is connected.",
+      intent.label,
+      intent.detail,
       [
-        { text: "Open capabilities", onPress: () => router.push("/(tabs)/capabilities" as never) },
+        { text: "Open workspace", onPress: () => router.push("/(tabs)/workspace" as never) },
         { text: "Keep working", style: "cancel" },
       ],
     );
@@ -86,6 +116,8 @@ export default function AdemolaHomeScreen() {
         </View>
       </SectionCard>
 
+      {response ? <SectionCard eyebrow={mode === "error" ? "BACKEND STATUS" : "ADEMOLA RESPONSE"} title={mode === "error" ? "Cloud command unavailable" : "Ademola"} description={response} accent={mode === "error" ? "#FF4D6D" : "#72F6C3"} /> : null}
+
       <View style={styles.quickHeader}>
         <Text style={styles.quickTitle}>Capability orbit</Text>
         <Pressable onPress={() => router.push("/(tabs)/capabilities" as never)}>
@@ -121,7 +153,7 @@ export default function AdemolaHomeScreen() {
         <View style={styles.connectionDivider} />
         <View style={styles.connectionItem}>
           <Text style={styles.connectionLabel}>BACKEND</Text>
-          <Text style={[styles.connectionValue, { color: "#FFB84D" }]}>IN SETUP</Text>
+          <Text style={[styles.connectionValue, { color: ademolaBackend.configured ? "#72F6C3" : "#FFB84D" }]}>{ademolaBackend.configured ? "CONNECTED" : "IN SETUP"}</Text>
         </View>
       </View>
     </ScrollView>

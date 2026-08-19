@@ -23,7 +23,22 @@ export function HolographicCore({ mode, reducedMotion = false, onPress }: Hologr
       return;
     }
 
-    const duration = mode === "thinking" ? 2800 : mode === "listening" ? 4200 : 7600;
+    const rotationDurations: Partial<Record<AssistantMode, number>> = {
+      thinking: 2800,
+      processing: 2800,
+      generating: 2800,
+      saving: 3800,
+      downloading: 3800,
+      uploading: 3800,
+      synchronizing: 3800,
+      listening: 4200,
+    };
+    const pulseTargets: Partial<Record<AssistantMode, number>> = { speaking: 1.08, listening: 1.035, completed: 1.055 };
+    const pulseDurations: Partial<Record<AssistantMode, number>> = { speaking: 280, saving: 540, synchronizing: 540 };
+    const duration = rotationDurations[mode] ?? 7600;
+    const pulseTarget = pulseTargets[mode] ?? 1;
+    const pulseDuration = pulseDurations[mode] ?? 900;
+    const pulseReturnDuration = mode === "speaking" ? 320 : mode === "saving" || mode === "synchronizing" ? 620 : 1100;
     const rotationLoop = Animated.loop(
       Animated.timing(rotation, { toValue: 1, duration, useNativeDriver: true }),
     );
@@ -33,13 +48,13 @@ export function HolographicCore({ mode, reducedMotion = false, onPress }: Hologr
     const pulseLoop = Animated.loop(
       Animated.sequence([
         Animated.timing(pulse, {
-          toValue: mode === "speaking" ? 1.08 : mode === "listening" ? 1.035 : 1,
-          duration: mode === "speaking" ? 280 : 900,
+          toValue: pulseTarget,
+          duration: pulseDuration,
           useNativeDriver: true,
         }),
         Animated.timing(pulse, {
           toValue: 0.94,
-          duration: mode === "speaking" ? 320 : 1100,
+          duration: pulseReturnDuration,
           useNativeDriver: true,
         }),
       ]),
