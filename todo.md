@@ -1,0 +1,23 @@
+# Project TODO
+
+- [x] Copy the initialized Android-first mobile project into the dedicated GitHub repository after the initial frontend milestone is complete
+- [x] Apply Ademola’s Obsidian Intelligence theme and mobile app branding
+- [x] Replace the template home screen with the holographic Ademola command core
+- [x] Implement state-specific core motion for standby, listening, thinking, speaking, approval, success, error, and privacy states
+- [x] Add capability navigation for Research, Website, Video, Voice, Files, Coding, Memory, and Automations
+- [x] Add the integrated Voice Library with both recorded voice IDs, selected-voice state, fallback state, and preview contract
+- [x] Add provider readiness settings for primary, fallback, voice, memory, storage, and future tool providers without exposing secrets
+- [x] Add Memory and Files views with safe empty, loading, and error states
+- [x] Define Supabase persistence contracts for owner preferences, voice selection, memories, conversations, artifacts, and approvals
+- [x] Connect the frontend to the confirmed Supabase project using safe client configuration only
+- [ ] Add backend API contracts for provider routing, ElevenLabs voice preview, TTS, STT, wake-word state, and permission requests
+- [x] Add privacy controls, mixed-permission UI, and authenticated owner profile behavior
+- [x] Generate a unique Ademola app icon and update app configuration branding
+- [x] Add deterministic tests for state transitions, voice selection, provider status, and memory/file flows
+- [x] Validate TypeScript, tests, and Android-first behavior
+- [ ] Commit the completed frontend milestone to the dedicated GitHub repository
+- [x] Adapt the user-provided Supabase setup for Expo mobile without copying incompatible Next.js server components or middleware
+- [x] Use the configured Supabase project for production-safe mobile persistence with Row Level Security and no server secrets in the app bundle
+- [x] Replace all template/demo content with working Ademola mobile flows and truthful configured, loading, unavailable, and error states
+- [ ] Inspect the user-provided reference repository for relevant, authorized patterns after the current foundation is complete
+- [ ] Selectively adapt only useful, compatible, and maintainable reference components without blindly copying repository code
