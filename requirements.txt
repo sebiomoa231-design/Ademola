@@ -1,0 +1,20 @@
+# ADEMOLA Core Dependencies
+fastapi>=0.100.0
+uvicorn[standard]>=0.23.0
+pydantic>=2.0.0
+pydantic-settings>=2.0.0
+httpx>=0.24.0
+
+# AI Providers
+openai>=1.0.0
+anthropic>=0.3.0
+google-genai>=1.0.0
+
+# Security & Crypto
+cryptography>=41.0.0
+python-dotenv>=1.0.0
+
+# Utilities
+rich>=13.0.0
+click>=8.0.0
+apscheduler>=3.10.0

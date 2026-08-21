@@ -1,0 +1,246 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ademola"
+version = "0.1.0"
+description = "Production-oriented autonomous personal AI agent foundation"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+authors = [{ name = "ADEMOLA Contributors" }]
+dependencies = [
+  "fastapi>=0.115.0,<1.0.0",
+  "uvicorn[standard]>=0.34.0,<1.0.0",
+  "pydantic>=2.10.0,<3.0.0",
+  "pydantic-settings>=2.7.0,<3.0.0",
+  "httpx>=0.28.0,<1.0.0",
+  "python-dotenv>=1.0.1,<2.0.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0.0,<9.0.0", "pytest-asyncio>=0.25.0,<1.0.0", "ruff>=0.9.0,<1.0.0"]
+
+[project.scripts]
+ademola = "api.main:run"
+
+[tool.hatch.build.targets.wheel]
+packages = ["agents", "api", "core", "memory", "providers", "security", "skills", "tools"]
+
+[tool.hatch.version]
+path = "core/__init__.py"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.coverage.run]
+branch = true
+source = ["agents", "api", "core", "memory", "providers", "security", "skills", "tools"]
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true
+
+[tool.hatch.envs.default]
+dependencies = ["pytest>=8.0.0,<9.0.0", "pytest-asyncio>=0.25.0,<1.0.0", "ruff>=0.9.0,<1.0.0"]
+
+[tool.hatch.envs.default.scripts]
+test = "pytest -q"
+lint = "ruff check ."
+format = "ruff format --check ."
+check = ["python -m compileall -q agents api core memory providers security skills tools", "ruff check .", "ruff format --check .", "pytest -q"]
+
+[tool.hatch.envs.security]
+dependencies = ["bandit>=1.8.0"]
+
+[tool.hatch.envs.security.scripts]
+scan = "bandit -r agents api core memory providers security skills tools"
+
+[tool.hatch.metadata]
+allow-direct-references = false
+
+[tool.uv]
+default-groups = ["dev"]
+
+[dependency-groups]
+dev = ["pytest>=8.0.0,<9.0.0", "pytest-asyncio>=0.25.0,<1.0.0", "ruff>=0.9.0,<1.0.0"]
+
+[tool.ademola]
+license_policy = "Apache-2.0-compatible-only"
+prohibited_sources = ["https://github.com/RedPlanetHQ/core"]
+source_repositories = ["https://github.com/dev-core-busy/jarvis", "https://github.com/RedPlanetHQ/core", "https://github.com/pocketpaw/pocketpaw"]
+foundation_phase = 1
+current_phase = 2
+no_agpl_code_copied = true
+
+[tool.ademola.security]
+require_env_example = true
+require_no_secrets = true
+external_actions_require_approval = true
+
+[tool.ademola.providers]
+required = ["openai", "anthropic", "gemini", "openrouter"]
+
+[tool.ademola.memory]
+backend = "sqlite"
+
+[tool.ademola.api]
+health_endpoint = "/health"
+
+[tool.ademola.documentation]
+required = ["README.md", "ARCHITECTURE.md", "CAPABILITY_MATRIX.md", "THIRD_PARTY_LICENSES.md", "ENVIRONMENT.md", "DEPLOYMENT.md", "TESTING.md", "PHASE_1_REPORT.md", "PHASE_2_REPORT.md"]
+
+[tool.ademola.policy]
+no_placeholders = true
+secrets_from_env_only = true
+commit_after_verification = true
+
+[tool.ademola.source_policy]
+read_only_sources = true
+no_blind_merge = true
+compatible_licenses_only = true
+
+[tool.ademola.delivery]
+repository = "https://github.com/sebiomoa231-design/Ademola"
+commit_after_all_checks = true
+
+[tool.ademola.error_recovery]
+max_retries = 3
+fallback_providers = true
+
+[tool.ademola.observability]
+structured_logging = true
+audit_events = true
+secret_redaction = true
+
+[tool.ademola.approval]
+default_sensitive_actions = ["send_message", "send_email", "publish_content", "delete_file", "execute_dangerous_command", "change_security_settings"]
+
+[tool.ademola.verification]
+compile = "python -m compileall -q agents api core memory providers security skills tools"
+tests = "pytest -q"
+secret_scan = "git grep -n -I -E '(sk-[A-Za-z0-9]{20,}|AIza[A-Za-z0-9_-]{20,}|BEGIN (RSA|EC|OPENSSH) PRIVATE KEY)' -- . ':!.git'"
+
+[tool.ademola.phase_2]
+status = "partial-until-live-integrations-verified"
+
+[tool.ademola.future]
+phase_3 = "advanced-integrations-and-live-credential-verification"
+
+[tool.ademola.end_state]
+one_brain = true
+one_orchestrator = true
+one_memory_system = true
+one_tool_system = true
+one_skill_system = true
+one_security_system = true
+one_api = true
+one_configuration_system = true
+
+[tool.ademola.commit]
+message = "feat: implement ADEMOLA phase 1 and phase 2 foundation"
+
+[tool.ademola.audit_trail]
+created_by = "Manus AI"
+source_audit_date = "2026-08-21"
+
+[tool.ademola.compliance]
+source_repos_audited = 3
+agpl_repo_reuse = false
+
+[tool.ademola.final]
+status = "pending-verification"
+
+[tool.ademola.final_gate]
+compile = "required"
+test = "required"
+security = "required"
+diff_review = "required"
+remote_verification = "required"
+
+[tool.ademola.runtime]
+start_command = "uvicorn api.main:app --host 0.0.0.0 --port 8000"
+
+[tool.ademola.project]
+name = "ADEMOLA"
+repository = "https://github.com/sebiomoa231-design/Ademola"
+status = "phase-2-foundation"
+
+[tool.ademola.initialization]
+not_a_demo = true
+not_a_chatbot_only = true
+not_a_mockup = true
+
+[tool.hatch.build.targets.sdist]
+include = ["agents/**", "api/**", "core/**", "memory/**", "providers/**", "security/**", "skills/**", "tools/**", "docs/**", "tests/**", "*.md", "pyproject.toml", ".env.example"]
+exclude = [".env", "*.db", "*.sqlite3"]
+
+[tool.hatch.build.targets.wheel.force-include]
+".env.example" = ".env.example"
+
+[tool.bandit]
+exclude_dirs = ["tests"]
+skips = ["B101"]
+
+[tool.ademola.no_fake_features]
+policy = "Unimplemented capabilities are documented as PARTIAL, CONFIGURATION REQUIRED, or EXTERNAL APPROVAL REQUIRED."
+
+[tool.ademola.testing]
+baseline = "pytest -q"
+external_credentials = "LIVE CREDENTIAL TEST REQUIRED"
+
+[tool.ademola.deployment]
+health_checks = true
+restart_safe = true
+
+[tool.ademola.source_reuse]
+compatible_licenses_only = true
+
+[tool.ademola.implementation_policy]
+no_mock_runtime = true
+
+[tool.ademola.review]
+required_before_push = true
+
+[tool.ademola.no_secrets]
+policy = "environment-only"
+
+[tool.ademola.status]
+phase_1 = "foundation"
+phase_2 = "partial"
+phase_3 = "planned"
+phase_4 = "planned"
+
+[tool.ademola.audit]
+source_code_inspected = true
+license_files_inspected = true
+capability_matrix = "CAPABILITY_MATRIX.md"
+architecture_document = "ARCHITECTURE.md"
+
+[tool.ademola.report]
+phase_1 = "PHASE_1_REPORT.md"
+phase_2 = "PHASE_2_REPORT.md"
+
+[tool.ademola.finalization]
+commit_and_push_required = true
+remote_verification_required = true
+
+[tool.ademola.user_instruction]
+commit_after_phase_2 = true
+verify_before_commit = true
+
+[tool.ademola.notes]
+source_repositories_are_audit_inputs_only = true
+
+[tool.ademola.end_of_file]
+status = "valid"

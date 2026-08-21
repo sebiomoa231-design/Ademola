@@ -1,0 +1,71 @@
+# ADEMOLA Source Audit
+
+## 1. Dev-Core-Busy/JARVIS
+- **Directory Structure**: Includes `backend`, `frontend`, `skills`, `docker`, `android`, `windows-app-go`, `GalaxyWatch8App`.
+- **Backend Architecture**: Python-based backend handling core services.
+- **Frontend Architecture**: Native Android app, Windows Go app, and a web-based portal/chat UI (`frontend/chat.html`, `frontend/portal.html`).
+- **Agent Architecture**: Includes `agent.py`, `agent_roles.py`, `subagent.py` for task execution.
+- **Memory Architecture**: Implements `knowledge_sync.py`, `knowledge_groups.py`, `knowledge_compactor.py`.
+- **Database Architecture**: Unspecified in detail, likely file-based or SQLite.
+- **API Architecture**: Basic REST endpoints exposed via FastAPI.
+- **Integrations**: Confluence, Jira, SAP, Mail, LDAP, Google Auth.
+- **Tools**: Includes `desktop_control.py`, `sandbox.py`, `web_extractor.py`, `excel_addin.py`.
+- **Skills**: Extensive modular skill system (`skills/` directory) with over 30 skills (e.g., `browser_control`, `desktop`, `email`, `whatsapp`, `vision`).
+- **MCP**: Basic MCP client implementation (`mcp_client.py`).
+- **Voice**: Audio components present in `windows-app-go/audio.go`, `stt_local.go`.
+- **Messaging**: WhatsApp bridge, Telegram skill.
+- **Browser Automation**: `browser_control` skill.
+- **Computer Control**: `desktop_control.py` (Linux xdotool) and Windows Go client (`desktop_windows.go`).
+- **Security**: `security_guard.py`, `sandbox_guard.py`, `egress_guard.py`.
+- **Scheduling**: `scheduler.py`, `cron` skill.
+- **Background Workers**: `short_tracks_runner.py`, `mail_runner.py`.
+- **Deployment**: Docker support (`Dockerfile`, `docker-compose.yml`, `run.sh`).
+- **Testing**: Over 50 tests in the `tests/` directory.
+- **Documentation**: Extensive Markdown documentation in `docs/` and root.
+
+## 2. RedPlanetHQ/CORE
+- **Directory Structure**: Includes `apps`, `packages`, `integrations`, `hosting`, `docs`.
+- **Backend Architecture**: Node.js/TypeScript based backend (monorepo using Turborepo).
+- **Frontend Architecture**: Web app (`apps/webapp`) and desktop app (`apps/tauri`).
+- **Agent Architecture**: Not fully detailed in the file tree, but heavily integrated with MCP and external services.
+- **Memory Architecture**: Documented in `docs/memory/`.
+- **Database Architecture**: Uses Prisma ORM (`packages/database/package.json`).
+- **API Architecture**: Uses OpenAPI and likely tRPC or similar.
+- **Integrations**: Extensive list of integrations in `integrations/` (e.g., GitHub, Jira, Linear, Slack, Stripe, Notion, Discord, Gmail).
+- **Tools**: `toolkit` and MCP-based tools.
+- **Skills**: Documented in `docs/skills/`.
+- **MCP**: MCP proxy and gateway implementations (`packages/mcp-proxy`, `packages/gateway-protocol`).
+- **Voice**: ElevenLabs integration (`integrations/elevenlabs`).
+- **Messaging**: Discord, Slack, Zoho Mail integrations.
+- **Browser Automation**: Not explicitly visible as a core feature.
+- **Computer Control**: Not explicitly visible.
+- **Security**: `SECURITY.md`, OAuth integrations.
+- **Scheduling**: Automations documented in `docs/automations/`.
+- **Background Workers**: Tasks documented in `docs/tasks.json`.
+- **Deployment**: Docker support (`hosting/docker`, `hosting/gateway`).
+- **Testing**: Not explicitly visible in the root tree.
+- **Documentation**: Extensive documentation in `docs/`.
+
+## 3. PocketPaw
+- **Directory Structure**: Includes `src`, `client`, `connectors`, `ee`, `scripts`, `tests`, `docs`.
+- **Backend Architecture**: Python-based backend using FastAPI and Uvicorn.
+- **Frontend Architecture**: Svelte/Vite based web client (`client/src`).
+- **Agent Architecture**: Comprehensive agent loop (`loop.py`), `deep_agents.py`, `openai_agents.py`.
+- **Model Architecture**: Abstracted provider support via `claude-agent-sdk`.
+- **Memory Architecture**: `mem0_store.py`, memory isolation tests.
+- **Database Architecture**: Likely SQLite/SQLAlchemy based on typical FastAPI setups.
+- **API Architecture**: Extensive API tests (`test_api_chat.py`, `test_api_oauth2.py`, `test_api_serve.py`).
+- **Integrations**: Connectors for Airtable, GitHub, Jira, Notion, Slack, Stripe, etc.
+- **Tools**: Tool bridge (`test_tool_bridge.py`), tool registry validation.
+- **Skills**: Skill generation and API tests (`test_skills_api.py`).
+- **MCP**: MCP manager and OAuth tests (`test_mcp_manager.py`).
+- **Voice**: Voice tests (`test_voice.py`, `test_stt.py`).
+- **Messaging**: Discord, Slack, Telegram, WhatsApp adapters.
+- **Browser Automation**: Browser tests (`test_browser/`).
+- **Computer Control**: Remote access tests (`test_remote_access.py`).
+- **Security**: Guardian AI (`test_guardian.py`), injection scanner (`test_injection_scanner.py`), API security tests.
+- **Scheduling**: APScheduler integration (`test_scheduler_cron.py`).
+- **Background Workers**: Daemon tests (`test_daemon.py`), self-audit daemon.
+- **Deployment**: Docker support, installer scripts (`install.sh`, `install.ps1`).
+- **Testing**: Extremely comprehensive test suite (over 100 tests in `tests/`).
+- **Documentation**: Extensive documentation in `docs/` and root.
