@@ -39,3 +39,15 @@
 - [x] Set up the native Android notification channel and truthful notification capability status
 - [ ] Connect the command surface to the dedicated FastAPI conversation endpoint after its public Render origin is available
 - [x] Prepare an owner-authenticated Android conversation client that activates only after a public FastAPI backend origin is configured
+
+- [x] Pivot Ademola’s product framing from Android-first assistant to web-based AI Central Commander
+- [x] Create a desktop-first visual preview for the holographic Central Commander workspace
+- [x] Create a secure FastAPI backend foundation for Render deployment
+- [x] Add Supabase JWT verification and owner-scoped API authorization to the FastAPI backend
+- [x] Add provider-routing, conversation, voice, approval, memory, and artifact API contracts to the FastAPI backend
+- [x] Build the Central Commander browser interface around the holographic command core, workspace rail, activity panel, and command composer
+- [ ] Connect the web commander to the FastAPI backend and existing Supabase persistence
+- [x] Connect the web commander preview to the FastAPI health route and enforce an owner-session requirement before protected command calls
+- [x] Validate the Central Commander browser build, FastAPI contract tests, live health state, unauthenticated command gate, and source hygiene
+- [x] Audit and selectively adapt the user-provided GitHub repositories once links are received
+- [ ] Preserve the current Android build as an unpublished prototype while the web commander becomes the primary product

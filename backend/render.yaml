@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: ademola-central-api
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn ademola_backend.app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /v1/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.0
+      - key: ADEMOLA_ENVIRONMENT
+        value: production
+      - key: ADEMOLA_ALLOWED_ORIGINS
+        sync: false
+      - key: ADEMOLA_OWNER_EMAIL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: ANTHROPIC_MODEL
+        value: claude-sonnet-4-5
+      - key: ELEVENLABS_API_KEY
+        sync: false
+      - key: ELEVENLABS_PRIMARY_VOICE_ID
+        sync: false
+      - key: ELEVENLABS_ALTERNATE_VOICE_ID
+        sync: false

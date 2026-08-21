@@ -1,50 +1,64 @@
 # Ademola
 
-**Ademola** is an Android-first mobile interface for a premium, holographic personal AI environment. The app is built as a production-oriented client rather than a visual demo: it has a functional mobile navigation system, authenticated owner settings, persisted voice preferences, private file import, and Supabase-backed data contracts. Provider keys remain server-side and are never bundled into the app.
+**Ademola** is a **web-based AI Central Commander**: a desktop-first, holographic command center backed by a secure FastAPI service and owner-scoped Supabase data. It combines a stateful volumetric command core with governed conversations, memory, projects, voice, files, approvals, and provider readiness.
 
-## Current mobile milestone
+The earlier Android build remains in this repository as an **unpublished companion prototype**, not as the primary product.
 
-The application presents a volumetric holographic command core with distinct visual states for standby, listening, thinking, speaking, privacy, approval, and offline operation. Its design language uses an obsidian base, electric-cyan system activity, platinum highlights, violet reasoning states, mint verification, amber approvals, and restrained crimson errors.
+## Current Central Commander milestone
 
-| Area | Included now | Requires the future secure backend |
+The repository now contains `central-commander-web/`, an interactive desktop browser workspace, and `backend/`, a FastAPI foundation prepared for Render. The browser preview uses an obsidian base, electric-cyan system activity, platinum highlights, violet reasoning states, mint verification, amber approvals, and restrained crimson errors.
+
+| Area | Included now | Production gate still required |
 |---|---|---|
-| Command environment | Holographic command core, typed command preparation, capability navigation | Live AI reasoning and tool execution |
-| Voice Library | Two creator-provided ElevenLabs voice IDs, active/fallback selection, persisted settings | ElevenLabs previews, TTS, STT, wake-word listener |
-| Owner controls | Supabase email-link flow, owner-profile records, privacy mode, reduced motion, wake-phrase preference | Identity verification, device management, risk scoring |
-| Memory and files | Owner-scoped Supabase schema, private library refresh, document picker, private Supabase Storage import | Semantic search, automatic memory extraction, generated artifacts |
-| Provider routing | Primary/fallback/fast/memory/voice roles displayed with safe status | Protected provider adapters and API credentials |
-| Permissions | Mixed-permission UI contract | Durable approval and task worker service |
+| Central Commander | Interactive holographic core, capability rail, activity panel, protected command composer, backend health state | Live owner-authenticated conversation and tool execution after Render configuration |
+| FastAPI boundary | Health/readiness, owner verification contract, Anthropic adapter, ElevenLabs voice routes, memory and approval routes | Render deployment, configured provider keys, durable jobs, artifacts, and production observability |
+| Supabase | Existing owner-scoped schema and Row Level Security; backend passes the owner session to REST operations | Browser-safe deployment values and live owner sign-in configuration |
+| Voice | Two approved ElevenLabs voice profiles and protected speech contract | ElevenLabs server configuration, transcription, streaming session, and wake-word service |
+| Android prototype | Native permission, capture, local storage, workspace, and Supabase experiments | A later optional companion role after the web system is live |
 
 ## Secure configuration
 
-Only public client configuration belongs in the mobile build. Configure the following values through secure environment management:
+Only browser-safe configuration belongs in `central-commander-web/.env.local`:
 
 ```text
-EXPO_PUBLIC_SUPABASE_URL=
-EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
+VITE_ADEMOLA_API_URL=
+VITE_SUPABASE_URL=
+VITE_SUPABASE_PUBLISHABLE_KEY=
 ```
 
-Do **not** commit provider API keys, Supabase service-role keys, ElevenLabs credentials, GitHub tokens, Render keys, or OAuth secrets. The future backend reads those server-side secrets and exposes only authenticated, permission-scoped endpoints to the app.
+The backend receives deployment configuration from Render. Its exact environment contract is in `backend/.env.example` and its unapplied Render Blueprint is `backend/render.yaml`.
+
+Do **not** commit provider API keys, Supabase service-role keys, ElevenLabs credentials, GitHub tokens, Render keys, or OAuth secrets. The FastAPI backend reads server-side credentials and exposes only authenticated, permission-scoped endpoints to the browser.
 
 ## Supabase resources
 
-The associated Supabase project contains dedicated, Row-Level-Security-protected tables for owner profiles, conversations, messages, memories, artifacts, and approval requests. The private `ademola-assets` bucket is scoped so each authenticated user may access only their own path prefix.
+The associated Supabase project contains Row-Level-Security-protected tables for owner profiles, conversations, messages, memories, artifacts, and approval requests. The private `ademola-assets` bucket scopes each authenticated user to their own path prefix.
 
 ## Local development
 
+Run the browser workspace:
+
 ```bash
+cd central-commander-web
 pnpm install
 pnpm dev
 ```
 
-Run static and unit checks with:
+Build it for production validation:
 
 ```bash
-pnpm check
-pnpm lint
-pnpm vitest run --pool=threads --poolOptions.threads.singleThread
+cd central-commander-web
+pnpm build
 ```
 
-## Next milestone
+Run the backend checks:
 
-The next repository phase adds the protected backend: AI-provider routing, ElevenLabs TTS/STT, hands-free wake-word support, long-term semantic memory, generation workers, and mixed-permission execution. The current mobile app is designed to connect to those services without exposing their credentials.
+```bash
+cd backend
+pip install -r requirements.txt
+PYTHONPATH=. pytest -q
+```
+
+## Remaining production gates
+
+The next work configures and deploys the Render service, adds browser-safe Supabase sign-in values, validates the configured owner email, connects real provider secrets only in Render, adds durable jobs and artifact transfer, and tests the browser-to-backend-to-Supabase flow with the owner account. No mobile or web product has been published.
