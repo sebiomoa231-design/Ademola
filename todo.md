@@ -51,3 +51,11 @@
 - [x] Validate the Central Commander browser build, FastAPI contract tests, live health state, unauthenticated command gate, and source hygiene
 - [x] Audit and selectively adapt the user-provided GitHub repositories once links are received
 - [ ] Preserve the current Android build as an unpublished prototype while the web commander becomes the primary product
+- [x] Replace the generic orb with an approved-image-led holographic intelligence body and spatial interface treatment
+- [x] Rebuild the Central Commander layout to match the approved holographic visual direction rather than the rejected preview shell
+- [x] Implement a functioning project workspace with create, select, and task operations
+- [x] Implement local file attachment, preview metadata, and secure upload hand-off states
+- [x] Implement an honest command conversation surface with visible responses, errors, and authentication requirements
+- [x] Implement a usable voice interaction surface with recording, playback, and server-side speech hand-off states
+- [x] Verify every capability panel has a working action or a clearly explained unavailable state
+- [x] Verify the rebuilt local response layer and protected FastAPI fallback behavior without exposing provider credentials
